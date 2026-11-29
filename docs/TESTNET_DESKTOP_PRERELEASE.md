@@ -30,8 +30,7 @@ after meaningful public-testnet evidence, not just a successful testnet build.
 - The ordinary `package.json`, Cargo and Tauri config on `main` retain
   `0.1.0`; the testnet build rewrites only an ephemeral working copy of
   npm/Cargo versions, applying a Tauri config override.
-- Manual CI preview builds run without artifact upload, release publication
-  or monetary/contract network activation.
+- CI preview package rehearsals run on relevant pull requests (Linux DEB/AppImage and Windows NSIS/MSI) without artifact upload, release publication or monetary/contract network activation.
 
 ## Native launch admission while NO-GO
 
@@ -75,9 +74,15 @@ Tauri override supplies the prerelease version and separate product identity.
 Builds may still fail pending native toolchain and installer requirements.
 
 The `Desktop testnet preview metadata (NO-GO)` workflow checks stable and
-testnet metadata on PRs. Its manual dispatch requires
-`INTERNAL_PREVIEW_ONLY`; any resulting unsigned bundles stay inside the
-ephemeral CI runner and **are not uploaded or released**.
+testnet metadata, compiles the prerelease native crate, and rehearses
+the actual Linux DEB/AppImage and Windows NSIS/MSI bundles on relevant
+PRs. It requires exactly one nonempty bundle per expected format, checks
+the testnet product/version in each filename, records local SHA256
+digests, and verifies the Debian package name/version metadata.
+Its manual dispatch still requires `INTERNAL_PREVIEW_ONLY`; all unsigned
+bundles stay inside the ephemeral CI runner and **are not uploaded or released**.
+Passing these checks is packaging evidence only, not clean-machine
+install/upgrade/uninstall, signer/provenance, or public-network evidence.
 
 ## Public prerelease gate — still pending
 
