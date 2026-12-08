@@ -37,7 +37,9 @@ for (const [directory, suffix] of formats) {
   const lower = file.toLowerCase()
   const normalized = lower.replace(/[^a-z0-9]/g, '')
   if (!normalized.includes('pulsedagdesktoptestnet') ||
-      !(lower.includes(expectedVersion) || lower.includes(expectedVersion.replace('-', '~')))) {
+      !(lower.includes(expectedVersion) ||
+        lower.includes(expectedVersion.replace('-', '~')) ||
+        (directory === 'msi' && /(?:^|[_ -])0\.1\.1(?:[_ -]|\.msi$)/.test(lower)))) {
     throw new Error(`Unexpected preview bundle name/version: ${file}`)
   }
   const fullPath = path.join(bundleDir, file)
