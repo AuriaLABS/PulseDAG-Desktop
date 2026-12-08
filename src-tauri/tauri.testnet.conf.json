@@ -18,6 +18,12 @@
   },
   "bundle": {
     "shortDescription": "PulseDAG public-testnet Desktop preview — no live network authorization",
-    "longDescription": "Separate testnet-only preview. No public v3.0 testnet GO or monetary mining authorization is implied. Do not use for mainnet, custody or production."
+    "longDescription": "Separate testnet-only preview. No public v3.0 testnet GO or monetary mining authorization is implied. Do not use for mainnet, custody or production.",
+    "windows": {
+      "wix": {
+        "version": "0.1.1",
+        "upgradeCode": "79dc2ace-2674-4e8d-a3e9-76093508a24c"
+      }
+    }
   }
 }
