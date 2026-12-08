@@ -16,6 +16,18 @@ Release. Until the exact Core candidate, network identity and
 Desktop release. The prerelease version can increment to `testnet.2`,
 `testnet.3`, etc., when required by actual build and protocol changes.
 
+### Windows MSI version mapping
+
+The app, Cargo, npm and prerelease channel remain `0.1.0-testnet.1`.
+Windows Installer requires a numeric ProductVersion, so only the Testnet
+WiX/MSI database uses `0.1.1` and an explicitly pinned Testnet-only
+UpgradeCode `79dc2ace-2674-4e8d-a3e9-76093508a24c`. This is an installer
+sequence, not a Core or Desktop release version. Future Testnet MSI builds
+must advance the three-component numeric sequence without changing the
+Testnet UpgradeCode. The stable channel is unchanged. CI inspects the actual
+MSI ProductName, ProductVersion and UpgradeCode; clean-machine and side-by-side
+installation tests remain separate acceptance criteria.
+
 Test coins will have **no monetary value**, and testnet may reset under its
 published reset policy. Mainnet requires its own distinct `GO_V3_MAINNET`
 after meaningful public-testnet evidence, not just a successful testnet build.
