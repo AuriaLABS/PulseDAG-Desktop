@@ -4,6 +4,10 @@ on:
   pull_request:
     paths:
       - ".github/scripts/prepare-testnet-version.mjs"
+      - ".github/scripts/check-testnet-preview-bundles.mjs"
+      - ".github/scripts/check-testnet-msi.ps1"
+      - "package.json"
+      - "vite.config.ts"
       - ".github/workflows/testnet-preview.yml"
       - "src-tauri/tauri.testnet.conf.json"
       - "src/lib/releaseChannel.ts"
@@ -73,7 +77,7 @@ jobs:
 
   internal-preview:
     name: Internal unsigned preview only / ${{ matrix.label }}
-    if: github.event_name == 'workflow_dispatch' && inputs.internal_preview_ack == 'INTERNAL_PREVIEW_ONLY'
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.internal_preview_ack == 'INTERNAL_PREVIEW_ONLY')
     needs: metadata
     strategy:
       fail-fast: false
@@ -120,5 +124,23 @@ jobs:
           npm run tauri build --
           --config src-tauri/tauri.testnet.conf.json
           --bundles ${{ matrix.bundles }}
+      - name: Validate testnet package filenames and hash the local bundles
+        run: node .github/scripts/check-testnet-preview-bundles.mjs
+      - name: Verify Debian package metadata
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for package in src-tauri/target/release/bundle/deb/*.deb; do
+            name="$(dpkg-deb -f "$package" Package)"
+            version="$(dpkg-deb -f "$package" Version)"
+            case "$name" in *testnet*) ;; *) echo "Testnet package name missing: $name"; exit 1 ;; esac
+            case "$version" in 0.1.0-testnet.1|0.1.0-testnet.1-*|0.1.0~testnet.1|0.1.0~testnet.1-*) ;; *) echo "Wrong testnet Debian version: $version"; exit 1 ;; esac
+            echo "Debian package metadata PASS: $name $version"
+          done
+      - name: Verify Windows MSI database identity and numeric version
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./.github/scripts/check-testnet-msi.ps1
       # Do NOT upload artifacts, tag releases, create public assets, or enable v3 mining.
       # This only proves that the distinct pre-release installer can be built.

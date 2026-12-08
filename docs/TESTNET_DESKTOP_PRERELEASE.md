@@ -16,6 +16,18 @@ Release. Until the exact Core candidate, network identity and
 Desktop release. The prerelease version can increment to `testnet.2`,
 `testnet.3`, etc., when required by actual build and protocol changes.
 
+### Windows MSI version mapping
+
+The app, Cargo, npm and prerelease channel remain `0.1.0-testnet.1`.
+Windows Installer requires a numeric ProductVersion, so only the Testnet
+WiX/MSI database uses `0.1.1` and an explicitly pinned Testnet-only
+UpgradeCode `79dc2ace-2674-4e8d-a3e9-76093508a24c`. This is an installer
+sequence, not a Core or Desktop release version. Future Testnet MSI builds
+must advance the three-component numeric sequence without changing the
+Testnet UpgradeCode. The stable channel is unchanged. CI inspects the actual
+MSI ProductName, ProductVersion and UpgradeCode; clean-machine and side-by-side
+installation tests remain separate acceptance criteria.
+
 Test coins will have **no monetary value**, and testnet may reset under its
 published reset policy. Mainnet requires its own distinct `GO_V3_MAINNET`
 after meaningful public-testnet evidence, not just a successful testnet build.
@@ -30,8 +42,7 @@ after meaningful public-testnet evidence, not just a successful testnet build.
 - The ordinary `package.json`, Cargo and Tauri config on `main` retain
   `0.1.0`; the testnet build rewrites only an ephemeral working copy of
   npm/Cargo versions, applying a Tauri config override.
-- Manual CI preview builds run without artifact upload, release publication
-  or monetary/contract network activation.
+- CI preview package rehearsals run on relevant pull requests (Linux DEB/AppImage and Windows NSIS/MSI) without artifact upload, release publication or monetary/contract network activation.
 
 ## Native launch admission while NO-GO
 
@@ -75,9 +86,15 @@ Tauri override supplies the prerelease version and separate product identity.
 Builds may still fail pending native toolchain and installer requirements.
 
 The `Desktop testnet preview metadata (NO-GO)` workflow checks stable and
-testnet metadata on PRs. Its manual dispatch requires
-`INTERNAL_PREVIEW_ONLY`; any resulting unsigned bundles stay inside the
-ephemeral CI runner and **are not uploaded or released**.
+testnet metadata, compiles the prerelease native crate, and rehearses
+the actual Linux DEB/AppImage and Windows NSIS/MSI bundles on relevant
+PRs. It requires exactly one nonempty bundle per expected format, checks
+the testnet product/version in each filename, records local SHA256
+digests, and verifies the Debian package name/version metadata.
+Its manual dispatch still requires `INTERNAL_PREVIEW_ONLY`; all unsigned
+bundles stay inside the ephemeral CI runner and **are not uploaded or released**.
+Passing these checks is packaging evidence only, not clean-machine
+install/upgrade/uninstall, signer/provenance, or public-network evidence.
 
 ## Public prerelease gate — still pending
 
