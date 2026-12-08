@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/scripts/prepare-testnet-version.mjs"
       - ".github/scripts/check-testnet-preview-bundles.mjs"
+      - ".github/scripts/check-testnet-msi.ps1"
       - "package.json"
       - "vite.config.ts"
       - ".github/workflows/testnet-preview.yml"
@@ -137,5 +138,9 @@ jobs:
             case "$version" in 0.1.0-testnet.1|0.1.0-testnet.1-*|0.1.0~testnet.1|0.1.0~testnet.1-*) ;; *) echo "Wrong testnet Debian version: $version"; exit 1 ;; esac
             echo "Debian package metadata PASS: $name $version"
           done
+      - name: Verify Windows MSI database identity and numeric version
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./.github/scripts/check-testnet-msi.ps1
       # Do NOT upload artifacts, tag releases, create public assets, or enable v3 mining.
       # This only proves that the distinct pre-release installer can be built.
