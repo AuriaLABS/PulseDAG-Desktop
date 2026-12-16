@@ -32,6 +32,15 @@ function checkOverlay() {
   ensure(base.identifier === STABLE_ID, 'stable OS identifier must remain unchanged')
   ensure(base.productName === 'PulseDAG Desktop', 'stable product name must remain unchanged')
   ensure(testnet.version === TESTNET, `testnet overlay version must be ${TESTNET}`)
+  // MSI ProductVersion has its own numeric-only, three-component sequence.
+  // Never apply it to npm, Cargo, the frontend, or the stable installer.
+  ensure(testnet.bundle?.windows?.wix?.version === '0.1.1',
+    'testnet.1 WiX ProductVersion must be 0.1.1')
+  ensure(testnet.bundle?.windows?.wix?.upgradeCode === '79dc2ace-2674-4e8d-a3e9-76093508a24c',
+    'testnet MSI upgrade identity must remain pinned')
+  ensure(base.bundle?.windows?.wix?.upgradeCode?.toLowerCase() !==
+    testnet.bundle.windows.wix.upgradeCode.toLowerCase(),
+    'testnet MSI upgrade code must not match the stable installer')
   ensure(testnet.identifier === TESTNET_ID && testnet.identifier !== base.identifier,
     'testnet OS identifier must be distinct')
   ensure(testnet.productName === 'PulseDAG Desktop Testnet',
