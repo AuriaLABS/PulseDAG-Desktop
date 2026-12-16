@@ -32,6 +32,10 @@ function checkOverlay() {
   ensure(base.identifier === STABLE_ID, 'stable OS identifier must remain unchanged')
   ensure(base.productName === 'PulseDAG Desktop', 'stable product name must remain unchanged')
   ensure(testnet.version === TESTNET, `testnet overlay version must be ${TESTNET}`)
+  ensure((base.mainBinaryName ?? 'pulsedag-desktop') === 'pulsedag-desktop',
+    'stable executable name must remain unchanged')
+  ensure(testnet.mainBinaryName === 'pulsedag-desktop-testnet',
+    'testnet must use a distinct installed executable name')
   // MSI ProductVersion has its own numeric-only, three-component sequence.
   // Never apply it to npm, Cargo, the frontend, or the stable installer.
   ensure(testnet.bundle?.windows?.wix?.version === '0.1.1',
