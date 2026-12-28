@@ -47,6 +47,23 @@ after meaningful public-testnet evidence, not just a successful testnet build.
   npm/Cargo versions, applying a Tauri config override.
 - CI preview package rehearsals run on relevant pull requests (Linux DEB/AppImage and Windows NSIS/MSI) without artifact upload, release publication or monetary/contract network activation.
 
+## Core integration checkpoint (2026-12-28)
+
+Core #781 records owner-approved PulseHash matrix v1.1 with Q64 work and
+D=8 retarget damping, and native GD-08 monetary authority (2026-12-19).
+These are protocol decisions, not runtime activation or public GO.
+Desktop must consume the exact approved miner, wallet, protocol and
+authenticated network identity; no legacy PoW fallback, no inferred
+algorithm identifier, and no competing cryptography. Core #1468 retains
+the conditional 2027-03-31 target, with April contingency.
+
+The frontend decodes the native release registry as untrusted IPC data:
+missing or malformed fields, incomplete identity, stage substitution,
+shared network identity and inconsistent mainnet GO records cause the
+registry to be unavailable and fail closed. These structural checks are
+not proof of signatures, source-to-binary attestation or launch authority.
+The native NO-GO startup guard remains unchanged.
+
 ## Native launch admission while NO-GO
 
 The internal `0.1.0-testnet.1` installer is **non-operational** until

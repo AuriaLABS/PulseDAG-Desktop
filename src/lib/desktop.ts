@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core'
 import { open, save } from '@tauri-apps/plugin-dialog'
 import { nodePreferencesStorageKey } from './releaseChannel'
-import type { CoreReleaseIdentityRegistry } from './coreRelease'
+import { decodeCoreReleaseIdentityRegistry, type CoreReleaseIdentityRegistry } from './coreRelease'
 import type {
   BinaryInfo,
   BinaryProvenance,
@@ -89,8 +89,11 @@ function normalizeInteger(value: unknown, fallback: number, minimum: number, max
 }
 
 /** No browser fallback: unavailable native identity must never authorize release linking. */
-export function getCoreReleaseIdentities(): Promise<CoreReleaseIdentityRegistry> {
-  return invoke<CoreReleaseIdentityRegistry>('get_core_release_identities')
+export async function getCoreReleaseIdentities(): Promise<CoreReleaseIdentityRegistry> {
+  const raw = await invoke<unknown>('get_core_release_identities')
+  const registry = decodeCoreReleaseIdentityRegistry(raw)
+  if (!registry) throw new Error('Native Core release identity registry is invalid or unavailable.')
+  return registry
 }
 
 export async function getDesktopBridgeStatus(): Promise<DesktopBridgeStatus> {

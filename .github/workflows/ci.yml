@@ -25,6 +25,7 @@ jobs:
       - run: node .github/scripts/check-desktop-version.mjs
       - run: npm run tauri icon src-tauri/icons/icon.png
       - run: npm run typecheck
+      - run: node --experimental-strip-types --test .github/scripts/core-release-identity.test.mjs
       - run: npm run build
       - run: cargo check --manifest-path src-tauri/Cargo.toml
       - run: cargo test --manifest-path src-tauri/Cargo.toml observability_paths_are_exactly_allowlisted
