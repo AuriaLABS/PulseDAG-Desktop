@@ -25,5 +25,6 @@
         "upgradeCode": "79dc2ace-2674-4e8d-a3e9-76093508a24c"
       }
     }
-  }
+  },
+  "mainBinaryName": "pulsedag-desktop-testnet"
 }

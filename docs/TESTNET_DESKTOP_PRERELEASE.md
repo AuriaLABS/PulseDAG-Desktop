@@ -25,8 +25,8 @@ UpgradeCode `79dc2ace-2674-4e8d-a3e9-76093508a24c`. This is an installer
 sequence, not a Core or Desktop release version. Future Testnet MSI builds
 must advance the three-component numeric sequence without changing the
 Testnet UpgradeCode. The stable channel is unchanged. CI inspects the actual
-MSI ProductName, ProductVersion and UpgradeCode; clean-machine and side-by-side
-installation tests remain separate acceptance criteria.
+MSI ProductName, ProductVersion and UpgradeCode. Side-by-side MSI
+installation and removal are exercised separately in disposable runners.
 
 Test coins will have **no monetary value**, and testnet may reset under its
 published reset policy. Mainnet requires its own distinct `GO_V3_MAINNET`
@@ -36,6 +36,9 @@ after meaningful public-testnet evidence, not just a successful testnet build.
 
 - OS bundle identifier, product name, window title and installer version through
   `src-tauri/tauri.testnet.conf.json`.
+- Testnet main binary name `pulsedag-desktop-testnet` (Tauri
+  `mainBinaryName`), independent of the stable `pulsedag-desktop` binary.
+  This prevents the two package channels from sharing an executable path.
 - Local node preferences and theme storage keys when
   `VITE_PULSEDAG_DESKTOP_CHANNEL=testnet`.
 - Prominent persistent **INTERNAL PREVIEW ONLY / NO-GO** banner.
@@ -93,8 +96,20 @@ the testnet product/version in each filename, records local SHA256
 digests, and verifies the Debian package name/version metadata.
 Its manual dispatch still requires `INTERNAL_PREVIEW_ONLY`; all unsigned
 bundles stay inside the ephemeral CI runner and **are not uploaded or released**.
-Passing these checks is packaging evidence only, not clean-machine
-install/upgrade/uninstall, signer/provenance, or public-network evidence.
+The same matrix additionally builds a stable DEB or MSI locally before
+preparing the temporary Testnet package version. On Linux, compare both
+DEB payload paths, install both packages, verify stable executable SHA256
+and ownership, reinstall Testnet, purge Testnet, verify the stable
+executable is unchanged, then purge stable. On Windows, inspect both MSI
+ProductCode, UpgradeCode and executable component key paths, install both,
+repair Testnet, verify the stable executable SHA256, uninstall Testnet
+and verify stable remains, then uninstall stable.
+
+These rehearsals run only on disposable CI runners. A passing result is
+evidence of DEB/MSI coexistence and same-version repair/reinstall, not
+a newer-version upgrade, AppImage/NSIS install smoke, app-start or wallet
+persistence isolation, signed distribution provenance, or live network
+readiness. Neither Desktop app nor node/miner is started by these tests.
 
 ## Public prerelease gate — still pending
 

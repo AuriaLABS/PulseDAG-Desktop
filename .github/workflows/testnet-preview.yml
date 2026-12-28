@@ -6,6 +6,8 @@ on:
       - ".github/scripts/prepare-testnet-version.mjs"
       - ".github/scripts/check-testnet-preview-bundles.mjs"
       - ".github/scripts/check-testnet-msi.ps1"
+      - ".github/scripts/rehearse-testnet-deb-install.sh"
+      - ".github/scripts/rehearse-testnet-msi-install.ps1"
       - "package.json"
       - "vite.config.ts"
       - ".github/workflows/testnet-preview.yml"
@@ -86,11 +88,13 @@ jobs:
           - label: Linux x86_64
             os: ubuntu-24.04
             bundles: deb,appimage
+            stable_bundle: deb
           - label: Windows x86_64
             os: windows-2022
             bundles: nsis,msi
+            stable_bundle: msi
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       VITE_PULSEDAG_DESKTOP_CHANNEL: testnet
       CARGO_TERM_COLOR: always
@@ -111,6 +115,22 @@ jobs:
         run: |
           node .github/scripts/check-desktop-version.mjs
           node .github/scripts/prepare-testnet-version.mjs check
+      - name: Generate platform icons for both channels
+        run: npm run tauri icon src-tauri/icons/icon.png
+      - name: Build stable channel package for side-by-side installation (not for release)
+        env:
+          VITE_PULSEDAG_DESKTOP_CHANNEL: stable
+        run: npm run tauri build -- --bundles ${{ matrix.stable_bundle }}
+      - name: Stage exactly one stable package locally before preview build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $format = '${{ matrix.stable_bundle }}'
+          $root = 'src-tauri/target/release/bundle'
+          $packages = @(Get-ChildItem (Join-Path $root $format) -File -Filter "*.$format")
+          if ($packages.Count -ne 1) { throw 'Expected exactly one stable installer' }
+          Copy-Item -LiteralPath $packages[0].FullName -Destination (Join-Path $env:RUNNER_TEMP "pulsedag-stable.$format")
+          Remove-Item -LiteralPath $root -Recurse -Force
       - name: Prepare temporary testnet npm and Cargo versions
         run: node .github/scripts/prepare-testnet-version.mjs prepare
       - name: Reject mismatched testnet metadata
@@ -142,5 +162,20 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./.github/scripts/check-testnet-msi.ps1
-      # Do NOT upload artifacts, tag releases, create public assets, or enable v3 mining.
-      # This only proves that the distinct pre-release installer can be built.
+      - name: Rehearse DEB side-by-side install, reinstall and uninstall
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          packages=(src-tauri/target/release/bundle/deb/*.deb)
+          test "${#packages[@]}" -eq 1
+          bash .github/scripts/rehearse-testnet-deb-install.sh "$RUNNER_TEMP/pulsedag-stable.deb" "$(realpath "${packages[0]}")"
+      - name: Rehearse MSI side-by-side install, repair and uninstall
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $packages = @(Get-ChildItem 'src-tauri/target/release/bundle/msi' -File -Filter '*.msi')
+          if ($packages.Count -ne 1) { throw 'Expected exactly one testnet MSI' }
+          ./.github/scripts/rehearse-testnet-msi-install.ps1 -StableMsi (Join-Path $env:RUNNER_TEMP 'pulsedag-stable.msi') -TestnetMsi $packages[0].FullName
+      # No artifact upload, releases, tags, or runtime/network activation.
+      # Same-version reinstall/repair is not a newer-version upgrade or live-app smoke.
